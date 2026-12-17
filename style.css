@@ -425,6 +425,48 @@ body {
         animation: finishFadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
+.review-floating-popup {
+        position: fixed;
+        top: 24px;
+        left: 50%;
+        transform: translateX(-50%) translateY(-16px);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 20px;
+        background: rgba(15, 23, 42, 0.92);
+        border: 1px solid rgba(255, 190, 11, 0.55);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), 0 0 18px rgba(255, 190, 11, 0.25);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-radius: 999px;
+        color: #fff;
+        font-size: 13px;
+        font-weight: 600;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        z-index: 1200;
+        transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s ease;
+    }
+
+    .review-floating-popup.show {
+        opacity: 1;
+        visibility: visible;
+        transform: translateX(-50%) translateY(0);
+    }
+
+    .review-badge-pill {
+        background: rgba(255, 190, 11, 0.22);
+        color: #ffbe0b;
+        border: 1px solid rgba(255, 190, 11, 0.6);
+        padding: 2px 9px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.8px;
+    }
+
     .progress-wrapper {
         position: relative;
         display: flex;
