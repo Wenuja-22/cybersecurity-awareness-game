@@ -111,11 +111,11 @@ const initAuthApp = () => {
           createdAt: new Date().toISOString(),
 
           levels: {
-            level1: { totalAttempted: 0, correctCount: 0 },
-            level2: { totalAttempted: 0, correctCount: 0 },
-            level3: { totalAttempted: 0, correctCount: 0 },
-            level4: { totalAttempted: 0, correctCount: 0 },
-            level5: { totalAttempted: 0, correctCount: 0 }
+            level1: { Total_Attempted: 0, Correct_Count: 0 },
+            level2: { Total_Attempted: 0, Correct_Count: 0 },
+            level3: { Total_Attempted: 0, Correct_Count: 0 },
+            level4: { Total_Attempted: 0, Correct_Count: 0 },
+            level5: { Total_Attempted: 0, Correct_Count: 0 }
           }
         });
         localStorage.setItem('isLoggedIn', 'true');
