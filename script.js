@@ -132,6 +132,7 @@ let currentQuestionIndex = 0;
 let correctAnswersCount = 0;
 let currentScore = 0;
 let levelscore = 0;
+let isReviewMode = false;
 
 function getMaxUnlockedLevel() {
   return parseInt(localStorage.getItem('maxUnlockedLevel')) || 1;
