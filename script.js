@@ -198,7 +198,7 @@ document.querySelectorAll('.glass-btn').forEach(button => {
         try {
           const userId = userEmail.toLowerCase().replace(/[@.]/g, "_");
           const userSnap = await getDoc(doc(db, "users", userId));
-          if (userSnap.exists()) {
+          if (userSnap && userSnap.exists()) {
             const levelData = userSnap.data().levels?.[`level${levelNum}`];
             if (levelData && levelData.totalAttempted > 0) {
               isReviewMode = true;
@@ -212,10 +212,12 @@ document.querySelectorAll('.glass-btn').forEach(button => {
       console.log("review check:", {
         userEmail,
         userId: userEmail ? userEmail.toLowerCase().replace(/[@.]/g, "_"): null,
-        levelData: userSnap.exists() ? userSnap.data().levels?.[`levels${levelNum}`] : null,
+        levelData: userSnap && typeof userSnap.exists === 'function' && userSnap.exists()
+         ? userSnap.data().levels?.[`level${levelNum}`] 
+         : null,
         isReviewMode
       });
-      
+
       updateReviewBadgeUI();
 
       const response = await fetch(`level${levelNum}.json`);
