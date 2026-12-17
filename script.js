@@ -355,7 +355,7 @@ async function finishQuiz() {
 
   if (isReviewMode && userEmail) {
     try {
-      const userId = userEmail.toLowerCase.replace(/[@.]/g, "_");
+      const userId = userEmail.toLowerCase().replace(/[@.]/g, "_");
       const userDocRef = doc(db, "users", userId);
       await updateDoc(userDocRef, {
         [`levels.${levelKey}.totalAttempted`]: totalQuestions,
