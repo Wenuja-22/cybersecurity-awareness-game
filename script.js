@@ -389,18 +389,20 @@ async function finishQuiz() {
 
   const isFirstTimeCompletion = !isReviewMode;
 
-  if (isFirstTimeCompletion && userEmail) {
+ if (isFirstTimeCompletion && userEmail) {
     try {
       const userId = userEmail.toLowerCase().replace(/[@.]/g, "_");
       const userDocRef = doc(db, "users", userId);
-      await setDoc(userDocRef, {
-        levels: {
-          [levelKey]: {
-            Total_Attempted: totalQuestions,
-            Correct_Count: correctAnswersCount
+      await setDoc(
+        userDocRef, 
+        {
+          levels: {
+            [levelKey]: {
+              Total_Attempted: totalQuestions,
+              Correct_Count: correctAnswersCount
+            }
           }
-        }
-      },
+        },
       {merge: true}
       );
     } catch (error){
