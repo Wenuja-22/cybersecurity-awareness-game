@@ -177,7 +177,7 @@ document.querySelectorAll('.glass-btn').forEach(button => {
     setTimeout(() => {
       modal.classList.add('active')
     }, 10);
-    modalTitle.tagName = `Loading Level ${levelNum}...`;
+    modalTitle.textContent = `Loading Level ${levelNum}...`;
     quizContainer.innerHTML = '';
     updateProgressBar(0, 0);
 
