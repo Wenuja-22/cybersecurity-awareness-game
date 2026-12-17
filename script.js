@@ -184,7 +184,7 @@ document.querySelectorAll('.glass-btn').forEach(button => {
     try {
       const userEmail = localStorage.getItem('userEmail');
       if (userEmail) {
-        const userId = userEmail.toLowerCase.replace(/[@.]/g, "_");
+        const userId = userEmail.toLowerCase().replace(/[@.]/g, "_");
         const userSnap = await getDoc(doc(db, "users", userId));
         if (userSnap.exists()) {
           const levelData = userSnap.data().levels?.[`level${levelNum}`];
