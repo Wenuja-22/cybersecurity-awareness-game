@@ -412,7 +412,7 @@ async function finishQuiz() {
   }
 
   const scoreSummaryText = isReviewMode
-    ? `Review Complete - No points added on replay`
+    ? `Review Complete`
     : `Total Score +${levelscore}`;
 
   setReviewPopupVisible(false);
