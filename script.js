@@ -525,7 +525,7 @@ function animatePoints(oldVal, newVal) {
   const pointEl = document.getElementById('userPoints') || userPointElement;
   if (!pointEl) return;
 
-  const duration = 1000;
+  const duration = 3000;
   let startTime = null;
   
   function step(currentTime) {
