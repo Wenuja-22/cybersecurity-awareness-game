@@ -1,6 +1,27 @@
 import { doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { db } from "./firebase-config.js";
 
+//Firestore Storage
+function getUserDocRef() {
+  const userEmail = localStorage.getItem('userEmail');
+  if (!userEmail) return null;
+  const userId = userEmail.toLowerCase().replace(/[@.]/g, '_');
+  return doc(db, 'users', userId);
+}
+
+async function saveUserProfileToCloud(patch = {}) {
+  const ref = getUserDocRef();
+  if (!ref) return;
+  try {
+    await setDoc(ref, {
+      ...patch,
+      updatedAt: Date.now()
+    }, { merge: true });
+  } catch (err) {
+    console.warn('Firestore profile sync failed:', err);
+  }
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   const buttons = document.querySelectorAll('.glass-btn'); 
   buttons.forEach((btn) => { 
@@ -635,27 +656,6 @@ function animatePoints(oldVal, newVal) {
     }
   }
   pointsAnimFrameId = requestAnimationFrame(step);
-}
-
-//Firestore Storage
-function getUserDocRef() {
-  const userEmail = localStorage.getItem('userEmail');
-  if (!userEmail) return null;
-  const userId = userEmail.toLowerCase().replace(/[@.]/g, '_');
-  return doc(db, 'users', userId);
-}
-
-async function saveUserProfileToCloud(patch = {}) {
-  const ref = getUserDocRef();
-  if (!ref) return;
-  try {
-    await setDoc(ref, {
-      ...patch,
-      updatedAt: Date.now()
-    }, { merge: true });
-  } catch (err) {
-    console.warn('Firestore profile sync failed:', err);
-  }
 }
 
 //Cyber Background 
