@@ -491,7 +491,7 @@ function closeModal() {
       pointsAnimDelayTimerId = setTimeout(() => {
         pointsAnimDelayTimerId = null;
         animatePoints(from, to);
-      }, 3000);
+      }, 6000);
     }else if (pointEl && !Number.isNaN(savedPoints)) {
       pointEl.textContent = savedPoints;
     }
