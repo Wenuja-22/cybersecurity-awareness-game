@@ -621,6 +621,11 @@ label[for="dob"], label[for="gender"] {
     box-shadow: 0 0 20px rgba(0, 255, 102, 0.3);
 }
 
+#toast-notification.error {
+    border-color: #ff3333;
+    box-shadow: 0 0 20px rgba(255, 51, 51, 0.3);
+}
+
 /* Footer */
 
     .footer {
@@ -656,8 +661,17 @@ label[for="dob"], label[for="gender"] {
       text-shadow: 0 0 5px #0ff;
     }
     
+@media (max-width: 768px) {
+    .footer-items {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
 
-#toast-notification.error {
-    border-color: #ff3333;
-    box-shadow: 0 0 20px rgba(255, 51, 51, 0.3);
+    .footer-links {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 25px;
+    }
 }
