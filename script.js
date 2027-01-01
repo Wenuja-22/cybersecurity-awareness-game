@@ -576,7 +576,7 @@ function animatePoints(oldVal, newVal) {
     pointsAnimFrameId = null;
   }
 
-  const duration = 6000;
+  const duration = 1000;
   let startTime = null;
   
   function step(currentTime) {
