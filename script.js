@@ -417,7 +417,7 @@ async function finishQuiz() {
           levels: {
             [levelKey]: {
               Total_Attempted: totalQuestions,
-              Correct_nt: correctAnswersnt
+              Correct_Count: correctAnswersnt
             }
           }
         },
