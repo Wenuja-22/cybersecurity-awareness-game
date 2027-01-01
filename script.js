@@ -134,6 +134,21 @@ let currentScore = 0;
 let levelscore = 0;
 let isReviewMode = false;
 
+let pendingPointsAnimation = null;
+let pointsAnimDelayTimerId = null;
+let pointsAnimFrameId = null;
+
+function clearPendingPointsAnimation() {
+  if (pointsAnimDelayTimerId !== null) {
+    clearTimeout(pointsAnimDelayTimerId);
+    pointsAnimDelayTimerId = null;
+  }
+  if (pointsAnimFrameId !== null) {
+    cancelAnimationFrame(pointsAnimFrameId);
+    pointsAnimFrameId = null;
+  }
+}
+
 function getMaxUnlockedLevel() {
   return parseInt(localStorage.getItem('maxUnlockedLevel')) || 1;
 }
@@ -182,6 +197,8 @@ document.querySelectorAll('.glass-btn').forEach(button => {
     currentScore = 0;
     levelscore = 0;
     isReviewMode = false;
+    clearPendingPointsAnimation();
+    pendingPointsAnimation = null;
 
     modal.style.display = 'flex';
     setTimeout(() => {
@@ -287,10 +304,10 @@ function handleAnswerSelection(selectedBtn, selectedIndex, correctIndex) {
     if (!isReviewMode) {
       levelscore += 3;
 
-      const currentTotal = parseInt(localStorage.getItem('totalUserPoints')) || 0;
+      const currentTotal = parseInt(localStorage.getItem('totalUserPoints'), 10) || 0;
       const newTotal = currentTotal + 3;
       localStorage.setItem('totalUserPoints', newTotal);
-      animatePoints(currentTotal, newTotal);
+       queuePointsAnimationAfterClose(currentTotal, newTotal);
       
       triggerCoinAnimation();
       if (coinPopup) {
@@ -546,24 +563,12 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 //Points ntdown
-let pendingPointsAnimation = null;
-let pointsAnimDelayTimerId = null;
-let pointsAnimFrameId = null;;
-
-function clearPendingPointsAnimation() {
-  if (pointsAnimDelayTimerId !== null) {
-    clearTimeout(pointsAnimDelayTimerId);
-    pointsAnimDelayTimerId = null;
-  }
-  if (pointsAnimFrameId !== null) {
-    cancelAnimationFrame(pointsAnimFrameId);
-    pointsAnimFrameId = null;
-  }
-}
-
 function queuePointsAnimationAfterClose(oldTotal, newTotal) {
-  if (newTotal > oldTotal) {
+  if (newTotal <= oldTotal) return;
+  if (!pendingPointsAnimation) {
     pendingPointsAnimation = { from: oldTotal, to: newTotal };
+  }else{
+    pendingPointsAnimation.to = newTotal;
   }
 }
 
