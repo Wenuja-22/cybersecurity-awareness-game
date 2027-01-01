@@ -68,8 +68,6 @@ document.addEventListener('DOMContentLoaded', () => {
       ctx.fill();
     } 
     
-    
-
     function animate() { 
       step += 0.07; 
       ctx.clearRect(0, 0, width, height);
@@ -209,34 +207,31 @@ document.querySelectorAll('.glass-btn').forEach(button => {
     updateProgressBar(0, 0);
 
     try {
-      let userSnap = null;
-      const userEmail = localStorage.getItem('userEmail');
-      if (userEmail) {
+      let stateSnap = null;
+      const gameStateRef = getGameStateDocRef();
+      if (gameStateRef) {
         try {
-          const userId = userEmail.toLowerCase().replace(/[@.]/g, "_");
-          userSnap = await getDoc(doc(db, "users", userId));
-          if (userSnap && userSnap.exists()) {
-            const levelData = userSnap.data().levels?.[`level${levelNum}`];
+          stateSnap = await getDoc(gameStateRef);
+          if (stateSnap.exists()) {
+            const levelData = stateSnap.data().levels?.[`level${levelNum}`];
             const attempted = levelData?.Total_Attempted ?? levelData?.totalAttempted ?? 0;
             if (attempted > 0) {
               isReviewMode = true;
             }
           }
-        } catch(firestoreErr) {
-          console.warn("Firestorereview check skipped:", firestoreErr);
+        } catch (firestoreErr) {
+          console.warn('Firestore review check skipped:', firestoreErr);
         }
       }
       updateReviewBadgeUI();
 
       console.log("review check:", {
-        userEmail,
-        userId: userEmail ? userEmail.toLowerCase().replace(/[@.]/g, "_"): null,
-        levelData: userSnap && typeof userSnap.exists === 'function' && userSnap.exists()
-         ? userSnap.data().levels?.[`level${levelNum}`] 
-         : null,
+        userEmail: localStorage.getItem('userEmail'),
+        levelData: stateSnap && typeof stateSnap.exists === 'function' && stateSnap.exists()
+          ? stateSnap.data().levels?.[`level${levelNum}`]
+          : null,
         isReviewMode
       });
-
       updateReviewBadgeUI();
 
       const response = await fetch(`level${levelNum}.json`);
@@ -307,7 +302,8 @@ function handleAnswerSelection(selectedBtn, selectedIndex, correctIndex) {
       const currentTotal = parseInt(localStorage.getItem('totalUserPoints'), 10) || 0;
       const newTotal = currentTotal + 3;
       localStorage.setItem('totalUserPoints', newTotal);
-       queuePointsAnimationAfterClose(currentTotal, newTotal);
+      queuePointsAnimationAfterClose(currentTotal, newTotal);
+      saveGameStateToCloud({ totalPoints: newTotal });
       
       triggerCoinAnimation();
       if (coinPopup) {
@@ -408,25 +404,23 @@ async function finishQuiz() {
   const isFirstTimeCompletion = !isReviewMode;
 
   if (isFirstTimeCompletion && userEmail) {
-    try {
-      const userId = userEmail.toLowerCase().replace(/[@.]/g, "_");
-      const userDocRef = doc(db, "users", userId);
-      await setDoc(
-        userDocRef, 
-        {
-          levels: {
-            [levelKey]: {
-              Total_Attempted: totalQuestions,
-              Correct_Count: correctAnswersnt
-            }
-          }
-        },
-      {merge: true}
-      );
-    } catch (error){
-      console.error("Error saving level progress:", error);
+  const maxUnlocked = getMaxUnlockedLevel();
+  const nextUnlocked = (currentLevel == maxUnlocked && currentLevel < 5)
+    ? currentLevel + 1
+    : maxUnlocked;
+  const totalPoints = parseInt(localStorage.getItem('totalUserPoints'), 10) || 0;
+
+  await saveGameStateToCloud({
+    totalPoints,
+    maxUnlockedLevel: nextUnlocked,
+    levels: {
+      [levelKey]: {
+        Total_Attempted: totalQuestions,
+        Correct_Count: correctAnswersnt
+      }
     }
-  }
+  });
+}
 
   const scoreSummaryText = isReviewMode
     ? `Review Complete`
@@ -552,6 +546,31 @@ if (avatarEl) {
   avatarEl.src = savedAvatar && savedAvatar.trim() !== '' ? savedAvatar : fallbackAvatar;
 }
 
+function getUserIdFromEmail() {
+  const userEmail = localStorage.getItem('userEmail');
+  if (!userEmail) return null;
+  return userEmail.toLowerCase().replace(/[@.]/g, '_');
+}
+
+function getGameStateDocRef() {
+  const userId = getUserIdFromEmail();
+  if (!userId) return null;
+  return doc(db, 'users', userId, 'game_state', 'progress');
+}
+
+async function saveGameStateToCloud(patch = {}) {
+  const ref = getGameStateDocRef();
+  if (!ref) return;
+  try {
+    await setDoc(ref, {
+      ...patch,
+      updatedAt: Date.now()
+    }, { merge: true });
+  } catch (err) {
+    console.warn('Game state sync failed:', err);
+  }
+}
+
 //Update Points when score
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -559,6 +578,23 @@ document.addEventListener('DOMContentLoaded', () => {
   const savedPoints = parseInt(localStorage.getItem('totalUserPoints')) || 0;
   if (userPointElement) {
     userPointElement.textContent = savedPoints;
+  }
+
+  await hydrateUserFromCloud();
+
+  // Refresh visible name/avatar if hydration populated localStorage
+  const currentUsername = localStorage.getItem('currentUsername');
+  const userNavElement = document.querySelector('.userName') || document.getElementById('userName');
+  if (currentUsername && userNavElement) {
+    userNavElement.textContent = currentUsername;
+  }
+  const userNameEl = document.getElementById('username');
+  if (currentUsername && userNameEl) {
+    userNameEl.textContent = currentUsername;
+  }
+  const savedAvatar = localStorage.getItem('userAvatar');
+  if (avatarEl && savedAvatar && savedAvatar.trim() !== '') {
+    avatarEl.src = savedAvatar;
   }
 });
 
@@ -599,6 +635,27 @@ function animatePoints(oldVal, newVal) {
     }
   }
   pointsAnimFrameId = requestAnimationFrame(step);
+}
+
+//Firestore Storage
+function getUserDocRef() {
+  const userEmail = localStorage.getItem('userEmail');
+  if (!userEmail) return null;
+  const userId = userEmail.toLowerCase().replace(/[@.]/g, '_');
+  return doc(db, 'users', userId);
+}
+
+async function saveUserProfileToCloud(patch = {}) {
+  const ref = getUserDocRef();
+  if (!ref) return;
+  try {
+    await setDoc(ref, {
+      ...patch,
+      updatedAt: Date.now()
+    }, { merge: true });
+  } catch (err) {
+    console.warn('Firestore profile sync failed:', err);
+  }
 }
 
 //Cyber Background 
