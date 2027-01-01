@@ -129,7 +129,7 @@ const coinPopup = document.getElementById('coin-popup');
 let currentLevel = 1;
 let questions = [];
 let currentQuestionIndex = 0;
-let correctAnswersCount = 0;
+let correctAnswersnt = 0;
 let currentScore = 0;
 let levelscore = 0;
 let isReviewMode = false;
@@ -178,7 +178,7 @@ document.querySelectorAll('.glass-btn').forEach(button => {
 
     currentLevel = levelNum;
     currentQuestionIndex = 0;
-    correctAnswersCount = 0;
+    correctAnswersnt = 0;
     currentScore = 0;
     levelscore = 0;
     isReviewMode = false;
@@ -223,7 +223,7 @@ document.querySelectorAll('.glass-btn').forEach(button => {
       updateReviewBadgeUI();
 
       const response = await fetch(`level${levelNum}.json`);
-      if (!response.ok) throw new Error('Could not load level data.');
+      if (!response.ok) throw new Error('ld not load level data.');
       
       const data = await response.json();
       modalTitle.textContent = data.title;
@@ -282,7 +282,7 @@ function handleAnswerSelection(selectedBtn, selectedIndex, correctIndex) {
   if (selectedIndex === correctIndex) {
     selectedBtn.style.background = 'rgba(0, 255, 102, 0.3)';
     selectedBtn.style.borderColor = '#00ff66';
-    correctAnswersCount++;
+    correctAnswersnt++;
     
     if (!isReviewMode) {
       levelscore += 3;
@@ -362,7 +362,7 @@ window.selectOption = function(element, selected, correct) {
   if (selected === correct) {
     element.style.background = 'rgba(0, 255, 102, 0.3)';
     element.style.borderColor = "#00ff66";
-    correctAnswersCount++;
+    correctAnswersnt++;
     currentScore += 3;
     triggerCoinAnimation();
   }else{
@@ -380,7 +380,7 @@ window.selectOption = function(element, selected, correct) {
 
 async function finishQuiz() {
   const totalQuestions = questions.length;
-  const finalPercent = totalQuestions > 0 ? (correctAnswersCount / totalQuestions) * 100 : 0;
+  const finalPercent = totalQuestions > 0 ? (correctAnswersnt / totalQuestions) * 100 : 0;
   const progressFill = document.querySelector('.progress-fill');
   if (progressFill) {
     progressFill.style.width = `${finalPercent}%`;
@@ -400,7 +400,7 @@ async function finishQuiz() {
           levels: {
             [levelKey]: {
               Total_Attempted: totalQuestions,
-              Correct_Count: correctAnswersCount
+              Correct_nt: correctAnswersnt
             }
           }
         },
@@ -422,7 +422,7 @@ async function finishQuiz() {
   quizContainer.innerHTML = `
     <div class="finish-screen-animation" style="text-align: center; padding: 20px;">
       <h3 style="color: #00ff66; font-size: 24px; margin-botton: 12px;">Level Complete! 🎉</h3>
-      <p style="font-size: 16px; color: #fff; margin-botton: 12px;">You got ${correctAnswersCount} out of ${questions.length} correct.</p>
+      <p style="font-size: 16px; color: #fff; margin-botton: 12px;">You got ${correctAnswersnt} out of ${questions.length} correct.</p>
       <p style="font-size: 18px; color: #ffbe0b; font-weight: bold; margin-top: 12px;">${scoreSummaryText}</p>
     </div>
   `;
@@ -491,7 +491,7 @@ function closeModal() {
       pointsAnimDelayTimerId = setTimeout(() => {
         pointsAnimDelayTimerId = null;
         animatePoints(from, to);
-      }, 10000);
+      }, 3000);
     }else if (pointEl && !Number.isNaN(savedPoints)) {
       pointEl.textContent = savedPoints;
     }
@@ -545,7 +545,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 });
 
-//Points Countdown
+//Points ntdown
 let pendingPointsAnimation = null;
 let pointsAnimDelayTimerId = null;
 let pointsAnimFrameId = null;;
@@ -576,15 +576,15 @@ function animatePoints(oldVal, newVal) {
     pointsAnimFrameId = null;
   }
 
-  const duration = 1000;
+  const duration = 6000;
   let startTime = null;
   
   function step(currentTime) {
     if (!startTime) startTime = currentTime;
     const progress = Math.min((currentTime - startTime) / duration, 1);
-    const currentCount = Math.floor(oldVal + progress * (newVal - oldVal));
+    const currentnt = Math.floor(oldVal + progress * (newVal - oldVal));
 
-    pointEl.textContent = currentCount;
+    pointEl.textContent = currentnt;
 
     if (progress<1) {
       pointsAnimFrameId = requestAnimationFrame(step);
